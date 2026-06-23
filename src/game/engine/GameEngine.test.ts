@@ -7,6 +7,7 @@ import {
   isSquareAttacked,
 } from '../engine/GameEngine';
 import { GameState, Player, createInitialBoard, Move } from '../state/GameState';
+import { coord, posToSquare, squareToPos } from '../coord';
 
 // =============================================
 // Helper
@@ -149,27 +150,27 @@ describe('Legal moves - starting position', () => {
     const state = parseFEN(startingFEN);
     const legal = getLegalMovesForPlayer(state, 'white');
     const e2Moves = legal.filter(
-      (m) => m.piece.type === 'pawn' && m.from[0] === 6 && m.from[1] === 4,
+      (m) => m.piece.type === 'pawn' && m.from[0] === coord.e2[0] && m.from[1] === coord.e2[1],
     );
-    const targets = e2Moves.map((m) => `${m.to[0]},${m.to[1]}`).sort();
-    expect(targets).toEqual(['4,4', '5,4']); // e4=[4,4], e3=[5,4]
+    const targets = e2Moves.map((m) => posToSquare(m.to)).sort();
+    expect(targets).toEqual(['e3', 'e4']);
   });
 
   it('white knight g1 should have f3 and h3', () => {
     const state = parseFEN(startingFEN);
     const legal = getLegalMovesForPlayer(state, 'white');
     const g1Moves = legal.filter(
-      (m) => m.piece.type === 'knight' && m.from[0] === 7 && m.from[1] === 6,
+      (m) => m.piece.type === 'knight' && m.from[0] === coord.g1[0] && m.from[1] === coord.g1[1],
     );
-    const targets = g1Moves.map((m) => `${m.to[0]},${m.to[1]}`).sort();
-    expect(targets).toEqual(['5,5', '5,7']);
+    const targets = g1Moves.map((m) => posToSquare(m.to)).sort();
+    expect(targets).toEqual(['f3', 'h3']);
   });
 
   it('bishop c1 should have 0 moves (blocked by own pieces)', () => {
     const state = parseFEN(startingFEN);
-    const pseudo = getValidMovesForPiece([7, 2], state); // c1 = [7,2]
+    const pseudo = getValidMovesForPiece(coord.c1, state);
     const legal = getLegalMovesForPlayer(state, 'white');
-    const c1Legal = legal.filter((m) => m.from[0] === 7 && m.from[1] === 2);
+    const c1Legal = legal.filter((m) => m.from[0] === coord.c1[0] && m.from[1] === coord.c1[1]);
 
     expect(pseudo.length).toBe(0);
     expect(c1Legal.length).toBe(0);
@@ -245,13 +246,13 @@ describe('Helper functions', () => {
   it('findKingPosition should find white king', () => {
     const state = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
     const pos = findKingPosition(state, 'white');
-    expect(pos).toEqual([7, 4]); // e1 = [7, 4]
+    expect(pos).toEqual(coord.e1);
   });
 
   it('findKingPosition should find black king', () => {
     const state = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
     const pos = findKingPosition(state, 'black');
-    expect(pos).toEqual([0, 4]); // e8 = [0, 4]
+    expect(pos).toEqual(coord.e8);
   });
 
   it('findKingPosition should return null if king missing', () => {
