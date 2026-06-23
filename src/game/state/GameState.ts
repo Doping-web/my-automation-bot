@@ -52,6 +52,7 @@ export interface GameState {
   enPassantTarget: [number, number] | null;
   castleRights: CastleRights;
   winner: Color | 'draw' | null;
+  fullMoveNumber?: number;
 }
 
 // --- Board Setup Helper ---
