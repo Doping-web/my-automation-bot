@@ -1,0 +1,501 @@
+{
+  "system_name": "Hermes Agent Skill Master",
+  "version": "1.0.0",
+  "categories": [
+    {
+      "name": "Orchestration & Control",
+      "skills": [
+        {
+          "name": "loop-orchestrator",
+          "description": "Mengatur seluruh alur kerja dan keputusan routing.",
+          "tags": ["loop", "orchestration", "controller", "routing"],
+          "related_skills": ["loop-planning", "loop-router", "loop-finalizer"],
+          "priority": 1
+        },
+        {
+          "name": "loop-planning",
+          "description": "Menyusun rencana langkah demi langkah.",
+          "tags": ["loop", "planning", "strategy", "decomposition"],
+          "related_skills": ["loop-decomposer", "loop-executor", "loop-replanner"],
+          "priority": 2
+        },
+        {
+          "name": "loop-decomposer",
+          "description": "Memecah tugas besar menjadi subtask yang jelas dan dapat dieksekusi.",
+          "tags": ["loop", "decomposition", "task-splitting"],
+          "related_skills": ["loop-planning", "loop-router"],
+          "priority": 3
+        },
+        {
+          "name": "loop-router",
+          "description": "Memilih skill atau tool yang paling tepat untuk subtask.",
+          "tags": ["loop", "routing", "dispatch", "selection"],
+          "related_skills": ["loop-tool-use", "loop-handoff"],
+          "priority": 4
+        },
+        {
+          "name": "loop-executor",
+          "description": "Menjalankan langkah kerja yang sudah direncanakan.",
+          "tags": ["loop", "execution", "action", "implementation"],
+          "related_skills": ["loop-verifier", "loop-retry"],
+          "priority": 5
+        },
+        {
+          "name": "loop-replanner",
+          "description": "Menyusun ulang rencana bila terjadi kegagalan atau perubahan konteks.",
+          "tags": ["loop", "replanning", "recovery", "adaptation"],
+          "related_skills": ["loop-planning", "loop-verifier"],
+          "priority": 6
+        },
+        {
+          "name": "loop-handoff",
+          "description": "Menyerahkan tugas ke skill lain, sub-agent, atau human review.",
+          "tags": ["loop", "handoff", "delegation", "escalation"],
+          "related_skills": ["loop-router", "loop-safety"],
+          "priority": 7
+        },
+        {
+          "name": "loop-finalizer",
+          "description": "Merapikan output akhir dan menutup workflow.",
+          "tags": ["loop", "finalization", "cleanup", "delivery"],
+          "related_skills": ["loop-verifier", "loop-quality"],
+          "priority": 8
+        }
+      ]
+    },
+    {
+      "name": "Verification & Quality",
+      "skills": [
+        {
+          "name": "loop-verifier",
+          "description": "Memeriksa hasil agar sesuai tujuan, valid, dan layak dipakai.",
+          "tags": ["loop", "verification", "validation", "quality-check"],
+          "related_skills": ["loop-critic", "loop-quality"],
+          "priority": 1
+        },
+        {
+          "name": "loop-critic",
+          "description": "Memberi kritik aktif pada draft untuk menemukan kelemahan.",
+          "tags": ["loop", "critique", "review", "evaluation"],
+          "related_skills": ["loop-verifier", "loop-quality"],
+          "priority": 2
+        },
+        {
+          "name": "loop-quality",
+          "description": "Menegakkan standar kualitas minimum.",
+          "tags": ["loop", "quality", "standards", "review"],
+          "related_skills": ["loop-verifier", "loop-finalizer"],
+          "priority": 3
+        },
+        {
+          "name": "loop-fix-verification",
+          "description": "Memastikan bug fix benar dan tidak menimbulkan regresi.",
+          "tags": ["loop", "verification", "bugfix", "regression"],
+          "related_skills": ["loop-debugging", "loop-test-generation"],
+          "priority": 4
+        },
+        {
+          "name": "loop-review",
+          "description": "Meninjau hasil kerja sebelum dipakai atau dirilis.",
+          "tags": ["loop", "review", "assessment", "qa"],
+          "related_skills": ["loop-code-review", "loop-quality"],
+          "priority": 5
+        },
+        {
+          "name": "loop-validation",
+          "description": "Memvalidasi output, asumsi, dan hasil.",
+          "tags": ["loop", "validation", "verification", "correctness"],
+          "related_skills": ["loop-verifier", "loop-quality"],
+          "priority": 6
+        },
+        {
+          "name": "loop-assert-check",
+          "description": "Mengecek asumsi atau klaim penting satu per satu.",
+          "tags": ["loop", "assertion", "check", "validation"],
+          "related_skills": ["loop-validation", "loop-verifier"],
+          "priority": 7
+        },
+        {
+          "name": "loop-consistency-check",
+          "description": "Menjaga konsistensi antar bagian output.",
+          "tags": ["loop", "consistency", "integrity", "quality"],
+          "related_skills": ["loop-synthesis", "loop-quality"],
+          "priority": 8
+        }
+      ]
+    },
+    {
+      "name": "Memory & Learning",
+      "skills": [
+        {
+          "name": "loop-memory",
+          "description": "Menyimpan konteks, keputusan, dan state penting.",
+          "tags": ["loop", "memory", "state", "persistence"],
+          "related_skills": ["loop-reflection", "loop-learning"],
+          "priority": 1
+        },
+        {
+          "name": "loop-reflection",
+          "description": "Mengevaluasi proses dan hasil untuk belajar.",
+          "tags": ["loop", "reflection", "review", "improvement"],
+          "related_skills": ["loop-memory", "loop-learning"],
+          "priority": 2
+        },
+        {
+          "name": "loop-learning",
+          "description": "Menarik pelajaran dari pengalaman.",
+          "tags": ["loop", "learning", "improvement", "adaptation"],
+          "related_skills": ["loop-memory", "loop-continuous-improvement"],
+          "priority": 3
+        },
+        {
+          "name": "loop-learning-continuous",
+          "description": "Belajar terus-menerus dari pola kerja berulang.",
+          "tags": ["loop", "learning", "continuous-improvement", "self-improving"],
+          "related_skills": ["loop-learning", "loop-feedback-integration"],
+          "priority": 4
+        },
+        {
+          "name": "loop-continuous-improvement",
+          "description": "Mengatur peningkatan performa jangka panjang.",
+          "tags": ["loop", "continuous-improvement", "iteration", "optimization"],
+          "related_skills": ["loop-learning-continuous", "loop-reflection"],
+          "priority": 5
+        },
+        {
+          "name": "loop-pattern-recognition",
+          "description": "Menemukan pola berulang dari pekerjaan atau error.",
+          "tags": ["loop", "patterns", "analysis", "learning"],
+          "related_skills": ["loop-learning", "loop-reflection"],
+          "priority": 6
+        },
+        {
+          "name": "loop-state-tracking",
+          "description": "Melacak state dan progres workflow.",
+          "tags": ["loop", "state", "tracking", "workflow"],
+          "related_skills": ["loop-memory", "loop-orchestrator"],
+          "priority": 7
+        },
+        {
+          "name": "loop-knowledge-update",
+          "description": "Memperbarui memori atau skill berdasarkan hasil baru.",
+          "tags": ["loop", "knowledge", "update", "memory"],
+          "related_skills": ["loop-learning", "loop-memory"],
+          "priority": 8
+        }
+      ]
+    },
+    {
+      "name": "Research & Synthesis",
+      "skills": [
+        {
+          "name": "loop-research",
+          "description": "Mengumpulkan fakta, referensi, dan data.",
+          "tags": ["loop", "research", "sources", "information-gathering"],
+          "related_skills": ["loop-synthesis", "loop-verifier"],
+          "priority": 1
+        },
+        {
+          "name": "loop-synthesis",
+          "description": "Menggabungkan beberapa hasil menjadi output final.",
+          "tags": ["loop", "synthesis", "consolidation", "final-output"],
+          "related_skills": ["loop-research", "loop-finalizer"],
+          "priority": 2
+        },
+        {
+          "name": "loop-summarization",
+          "description": "Meringkas hasil panjang menjadi inti yang berguna.",
+          "tags": ["loop", "summary", "compression", "insight"],
+          "related_skills": ["loop-synthesis", "loop-research"],
+          "priority": 3
+        },
+        {
+          "name": "loop-comparison",
+          "description": "Membandingkan opsi, hasil, atau sumber.",
+          "tags": ["loop", "comparison", "evaluation", "analysis"],
+          "related_skills": ["loop-research", "loop-verifier"],
+          "priority": 4
+        },
+        {
+          "name": "loop-source-check",
+          "description": "Mengecek kualitas atau relevansi sumber.",
+          "tags": ["loop", "sources", "verification", "research"],
+          "related_skills": ["loop-research", "loop-validation"],
+          "priority": 5
+        },
+        {
+          "name": "loop-context-merge",
+          "description": "Menggabungkan konteks dari beberapa sumber.",
+          "tags": ["loop", "context", "merge", "knowledge"],
+          "related_skills": ["loop-memory", "loop-synthesis"],
+          "priority": 6
+        },
+        {
+          "name": "loop-insight-extraction",
+          "description": "Mengambil insight penting dari data atau hasil.",
+          "tags": ["loop", "insight", "analysis", "research"],
+          "related_skills": ["loop-research", "loop-reflection"],
+          "priority": 7
+        },
+        {
+          "name": "loop-decision-brief",
+          "description": "Menyusun ringkasan untuk pengambilan keputusan.",
+          "tags": ["loop", "brief", "decision", "synthesis"],
+          "related_skills": ["loop-synthesis", "loop-router"],
+          "priority": 8
+        }
+      ]
+    },
+    {
+      "name": "Tool & Workflow Management",
+      "skills": [
+        {
+          "name": "loop-tool-use",
+          "description": "Memilih dan menggunakan tool secara efisien.",
+          "tags": ["loop", "tools", "integration", "automation"],
+          "related_skills": ["loop-router", "loop-budget"],
+          "priority": 1
+        },
+        {
+          "name": "loop-budget",
+          "description": "Mengatur token, waktu, biaya, dan iterasi.",
+          "tags": ["loop", "budget", "limits", "efficiency"],
+          "related_skills": ["loop-retry", "loop-planning"],
+          "priority": 2
+        },
+        {
+          "name": "loop-retry",
+          "description": "Mengulang langkah gagal dengan strategi baru.",
+          "tags": ["loop", "retry", "recovery", "fallback"],
+          "related_skills": ["loop-fallback", "loop-debugging"],
+          "priority": 3
+        },
+        {
+          "name": "loop-fallback",
+          "description": "Menyiapkan jalur cadangan bila jalur utama gagal.",
+          "tags": ["loop", "fallback", "contingency", "resilience"],
+          "related_skills": ["loop-retry", "loop-safety"],
+          "priority": 4
+        },
+        {
+          "name": "loop-safety",
+          "description": "Menjaga aksi tetap aman dan sesuai batas.",
+          "tags": ["loop", "safety", "guardrails", "policy"],
+          "related_skills": ["loop-handoff", "loop-router"],
+          "priority": 5
+        },
+        {
+          "name": "loop-scope-control",
+          "description": "Menjaga agar pekerjaan tidak melebar tanpa alasan.",
+          "tags": ["loop", "scope", "control", "focus"],
+          "related_skills": ["loop-planning", "loop-budget"],
+          "priority": 6
+        },
+        {
+          "name": "loop-priority-manager",
+          "description": "Mengatur prioritas langkah kerja.",
+          "tags": ["loop", "priority", "planning", "workflow"],
+          "related_skills": ["loop-planning", "loop-executor"],
+          "priority": 7
+        },
+        {
+          "name": "loop-task-tracker",
+          "description": "Melacak status setiap task dan subtask.",
+          "tags": ["loop", "tracking", "tasks", "workflow"],
+          "related_skills": ["loop-memory", "loop-orchestrator"],
+          "priority": 8
+        }
+      ]
+    },
+    {
+      "name": "Coding & Development",
+      "skills": [
+        {
+          "name": "loop-coding",
+          "description": "Menulis dan menyusun kode dari spesifikasi.",
+          "tags": ["loop", "coding", "implementation", "software-development"],
+          "related_skills": ["loop-planning", "loop-debugging"],
+          "priority": 1
+        },
+        {
+          "name": "loop-implementation-planning",
+          "description": "Menyusun rencana teknis sebelum coding.",
+          "tags": ["loop", "implementation", "planning", "software-development"],
+          "related_skills": ["loop-coding", "loop-planning"],
+          "priority": 2
+        },
+        {
+          "name": "loop-code-review",
+          "description": "Menilai kualitas kode dari sisi maintainability dan correctness.",
+          "tags": ["loop", "code-review", "quality", "maintainability"],
+          "related_skills": ["loop-quality", "loop-critic"],
+          "priority": 3
+        },
+        {
+          "name": "loop-refactor",
+          "description": "Merapikan struktur kode tanpa mengubah perilaku.",
+          "tags": ["loop", "refactor", "cleanup", "maintainability"],
+          "related_skills": ["loop-code-review", "loop-quality"],
+          "priority": 4
+        },
+        {
+          "name": "loop-code-optimization",
+          "description": "Mengoptimalkan kode yang sudah benar agar lebih efisien.",
+          "tags": ["loop", "optimization", "code", "performance"],
+          "related_skills": ["loop-performance-tuning", "loop-refactor"],
+          "priority": 5
+        },
+        {
+          "name": "loop-performance-tuning",
+          "description": "Meningkatkan performa berdasarkan bottleneck nyata.",
+          "tags": ["loop", "performance", "optimization", "profiling"],
+          "related_skills": ["loop-debugging", "loop-code-optimization"],
+          "priority": 6
+        },
+        {
+          "name": "loop-test-generation",
+          "description": "Membuat test untuk fitur, bug fix, dan regresi.",
+          "tags": ["loop", "testing", "qa", "automation"],
+          "related_skills": ["loop-debugging", "loop-fix-verification"],
+          "priority": 7
+        },
+        {
+          "name": "loop-debugging",
+          "description": "Menganalisis bug, mengisolasi akar masalah, dan mengarahkan perbaikan.",
+          "tags": ["loop", "debugging", "troubleshooting", "bug-fix"],
+          "related_skills": ["loop-root-cause-analysis", "loop-fix-verification"],
+          "priority": 8
+        },
+        {
+          "name": "loop-systematic-debugging",
+          "description": "Debugging terstruktur dari gejala sampai fix.",
+          "tags": ["loop", "debugging", "systematic", "troubleshooting"],
+          "related_skills": ["loop-debugging", "loop-root-cause-analysis"],
+          "priority": 9
+        },
+        {
+          "name": "loop-root-cause-analysis",
+          "description": "Menemukan akar masalah sebenarnya.",
+          "tags": ["loop", "root-cause", "analysis", "debugging"],
+          "related_skills": ["loop-debugging", "loop-verifier"],
+          "priority": 10
+        },
+        {
+          "name": "loop-bug-triage",
+          "description": "Mengelompokkan, memprioritaskan, dan meneruskan bug.",
+          "tags": ["loop", "bug", "triage", "routing"],
+          "related_skills": ["loop-debugging", "loop-router"],
+          "priority": 11
+        },
+        {
+          "name": "loop-fix-verification",
+          "description": "Memeriksa apakah bug fix benar-benar menyelesaikan masalah tanpa regresi.",
+          "tags": ["loop", "verification", "bugfix", "regression"],
+          "related_skills": ["loop-debugging", "loop-test-generation"],
+          "priority": 12
+        }
+      ]
+    },
+    {
+      "name": "Continuous Improvement",
+      "skills": [
+        {
+          "name": "loop-skill-evolution",
+          "description": "Meningkatkan skill dari hasil penggunaan.",
+          "tags": ["loop", "evolution", "skills", "improvement"],
+          "related_skills": ["loop-learning-continuous", "loop-memory"],
+          "priority": 1
+        },
+        {
+          "name": "loop-self-improvement",
+          "description": "Skill yang memperbaiki cara kerja dirinya sendiri.",
+          "tags": ["loop", "self-improving", "learning", "adaptation"],
+          "related_skills": ["loop-learning", "loop-reflection"],
+          "priority": 2
+        },
+        {
+          "name": "loop-feedback-integration",
+          "description": "Memasukkan feedback ke workflow atau skill.",
+          "tags": ["loop", "feedback", "integration", "improvement"],
+          "related_skills": ["loop-learning", "loop-replanner"],
+          "priority": 3
+        },
+        {
+          "name": "loop-process-optimization",
+          "description": "Mengoptimalkan proses kerja secara keseluruhan.",
+          "tags": ["loop", "process", "optimization", "workflow"],
+          "related_skills": ["loop-budget", "loop-continuous-improvement"],
+          "priority": 4
+        },
+        {
+          "name": "loop-skill-pruning",
+          "description": "Menghapus atau menyederhanakan skill yang tidak efektif.",
+          "tags": ["loop", "pruning", "skills", "optimization"],
+          "related_skills": ["loop-skill-evolution", "loop-quality"],
+          "priority": 5
+        },
+        {
+          "name": "loop-skill-versioning",
+          "description": "Mengelola versi skill dan perubahan.",
+          "tags": ["loop", "versioning", "skills", "maintenance"],
+          "related_skills": ["loop-knowledge-update", "loop-memory"],
+          "priority": 6
+        },
+        {
+          "name": "loop-skill-discovery",
+          "description": "Memilih skill yang sudah ada sebelum membuat skill baru.",
+          "tags": ["loop", "discovery", "skills", "routing"],
+          "related_skills": ["loop-router", "loop-research"],
+          "priority": 7
+        }
+      ]
+    },
+    {
+      "name": "Advanced Operations",
+      "skills": [
+        {
+          "name": "loop-deployment-check",
+          "description": "Mengecek kesiapan deployment.",
+          "tags": ["loop", "deployment", "readiness", "ops"],
+          "related_skills": ["loop-quality", "loop-verifier"],
+          "priority": 1
+        },
+        {
+          "name": "loop-release-readiness",
+          "description": "Menilai apakah sistem siap dirilis.",
+          "tags": ["loop", "release", "readiness", "ops"],
+          "related_skills": ["loop-code-review", "loop-validation"],
+          "priority": 2
+        },
+        {
+          "name": "loop-risk-assessment",
+          "description": "Menilai risiko sebelum tindakan penting.",
+          "tags": ["loop", "risk", "assessment", "safety"],
+          "related_skills": ["loop-safety", "loop-planning"],
+          "priority": 3
+        },
+        {
+          "name": "loop-incident-response",
+          "description": "Menangani insiden atau gangguan operasional.",
+          "tags": ["loop", "incident", "response", "ops"],
+          "related_skills": ["loop-debugging", "loop-handoff"],
+          "priority": 4
+        },
+        {
+          "name": "loop-ops-monitoring",
+          "description": "Memantau status operasional sistem.",
+          "tags": ["loop", "monitoring", "ops", "tracking"],
+          "related_skills": ["loop-state-tracking", "loop-memory"],
+          "priority": 5
+        },
+        {
+          "name": "loop-automation-review",
+          "description": "Menilai automasi agar tetap aman dan efektif.",
+          "tags": ["loop", "automation", "review", "ops"],
+          "related_skills": ["loop-quality", "loop-safety"],
+          "priority": 6
+        }
+      ]
+    }
+  ]
+}
