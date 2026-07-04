@@ -1,4 +1,5 @@
 import { GameState, Move, Color, Piece, PieceType } from '../state/GameState';
+import { posToSquare } from '../coord';
 
 // =============================================
 // Helper umum
@@ -291,8 +292,58 @@ function getKingMoves(
     // own piece — skip
   }
 
-  // TODO: castling (kingside & queenside)
-  // Perlu cek: king belum move, rook belum move, jalur kosong, tidak lewat square yang diserang
+  // Castling
+  if (!piece.hasMoved) {
+    const enemyColor: Color = piece.color === 'white' ? 'black' : 'white';
+
+    // Kingside castling (rook di kolom 7)
+    if (
+      piece.color === 'white'
+        ? state.castleRights.whiteKingSide
+        : state.castleRights.blackKingSide
+    ) {
+      const rook = state.board[row]![7];
+      if (rook && rook.type === 'rook' && !rook.hasMoved) {
+        // Cek f1,g1 (atau f8,g8) kosong
+        if (!state.board[row]![5] && !state.board[row]![6]) {
+          // King tidak boleh lewat square yang diserang (pakai pseudo-move check untuk avoid rekursi)
+          if (
+            !isSquareAttackedNoCastle(state, [row, 4], enemyColor) &&
+            !isSquareAttackedNoCastle(state, [row, 5], enemyColor) &&
+            !isSquareAttackedNoCastle(state, [row, 6], enemyColor)
+          ) {
+            const castleMove = buildMove(state, position, [row, 6], piece);
+            castleMove.isCastle = true;
+            moves.push(castleMove);
+          }
+        }
+      }
+    }
+
+    // Queenside castling (rook di kolom 0)
+    if (
+      piece.color === 'white'
+        ? state.castleRights.whiteQueenSide
+        : state.castleRights.blackQueenSide
+    ) {
+      const rook = state.board[row]![0];
+      if (rook && rook.type === 'rook' && !rook.hasMoved) {
+        // Cek b1,c1,d1 (atau b8,c8,d8) kosong
+        if (!state.board[row]![1] && !state.board[row]![2] && !state.board[row]![3]) {
+          // King tidak boleh lewat square yang diserang
+          if (
+            !isSquareAttackedNoCastle(state, [row, 4], enemyColor) &&
+            !isSquareAttackedNoCastle(state, [row, 3], enemyColor) &&
+            !isSquareAttackedNoCastle(state, [row, 2], enemyColor)
+          ) {
+            const castleMove = buildMove(state, position, [row, 2], piece);
+            castleMove.isCastle = true;
+            moves.push(castleMove);
+          }
+        }
+      }
+    }
+  }
 
   return moves;
 }
@@ -347,10 +398,51 @@ export function isSquareAttacked(
 }
 
 /**
+ * isSquareAttacked tanpa mempertimbangkan castling.
+ * Digunakan oleh getKingMoves untuk menghindari infinite recursion
+ * saat mengecek apakah square diserang untuk castling validity.
+ */
+function isSquareAttackedNoCastle(
+  state: GameState,
+  target: Position,
+  byColor: Color,
+): boolean {
+  const [targetRow, targetCol] = target;
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const piece = state.board[row]![col];
+      if (!piece || piece.color !== byColor) continue;
+
+      if (piece.type === 'king') {
+        // King: only check 8 adjacent squares (no castling attack)
+        const [tRow, tCol] = target;
+        const dr = Math.abs(row - tRow);
+        const dc = Math.abs(col - tCol);
+        if (dr <= 1 && dc <= 1 && (dr + dc) > 0) {
+          return true;
+        }
+        continue;
+      }
+
+      const pseudoMoves = getValidMovesForPiece([row, col], state);
+      for (const move of pseudoMoves) {
+        const [toRow, toCol] = move.to;
+        if (toRow === targetRow && toCol === targetCol) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
  * Simulasi apply move pada copy state, return state baru.
  * Tidak mutasi state asli.
  */
-function applyMoveClone(state: GameState, move: Move): GameState {
+export function applyMoveClone(state: GameState, move: Move): GameState {
   const newState = structuredClone(state);
   const { board } = newState;
   const [fromRow, fromCol] = move.from;
@@ -658,4 +750,103 @@ export class GameEngine {
   static isInBounds(row: number, col: number): boolean {
     return row >= 0 && row < 8 && col >= 0 && col < 8;
   }
+}
+
+// =============================================
+// Perft — move path enumeration
+// =============================================
+
+/**
+ * Perft: enumerate all leaf nodes at given depth using legal move generator.
+ * Standard chess debugging function to validate move generation correctness.
+ *
+ * @param state  — initial game state
+ * @param depth  — search depth (0 returns 1)
+ * @returns total number of leaf nodes
+ */
+export function perft(state: GameState, depth: number): number {
+  if (depth === 0) return 1;
+
+  const legalMoves = getLegalMovesForPlayer(state, state.currentPlayer);
+  if (depth === 1) return legalMoves.length;
+
+  let nodes = 0;
+  for (const move of legalMoves) {
+    const newState = applyMoveClone(state, move);
+    nodes += perft(newState, depth - 1);
+  }
+  return nodes;
+}
+
+/**
+ * PerftDivide: per-move node count for debugging.
+ * Returns a map of move SAN → child node count, plus total.
+ *
+ * @param state  — initial game state
+ * @param depth  — search depth (typically depth-1 is applied to show root moves)
+ * @returns { moves: Record<string, number>, total: number }
+ */
+export function perftDivide(
+  state: GameState,
+  depth: number,
+): { moves: Record<string, number>; total: number } {
+  const legalMoves = getLegalMovesForPlayer(state, state.currentPlayer);
+  const result: Record<string, number> = {};
+  let total = 0;
+
+  for (const move of legalMoves) {
+    const newState = applyMoveClone(state, move);
+    const childNodes = perft(newState, depth - 1);
+    const san = move.san ?? `${posToSquare(move.from)}-${posToSquare(move.to)}`;
+    result[san] = childNodes;
+    total += childNodes;
+  }
+
+  return { moves: result, total };
+}
+
+// =============================================
+// Game Status Detection (Checkmate, Stalemate)
+// =============================================
+
+/**
+ * Check if a color's king is under attack (in check).
+ *
+ * @param state — current game state
+ * @param color — color to check
+ * @returns true if the king is under attack
+ */
+export function isInCheck(state: GameState, color: Color): boolean {
+  const kingPos = findKingPosition(state, color);
+  if (!kingPos) return false;
+  const enemyColor = color === 'white' ? 'black' : 'white';
+  return isSquareAttacked(state, kingPos, enemyColor);
+}
+
+/**
+ * Check if a color is in checkmate.
+ * Checkmate: in check + no legal moves
+ *
+ * @param state — current game state
+ * @param color — color to check
+ * @returns true if color is checkmated
+ */
+export function isCheckmate(state: GameState, color: Color): boolean {
+  const inCheck = isInCheck(state, color);
+  const legalMoves = getLegalMovesForPlayer(state, color);
+  return inCheck && legalMoves.length === 0;
+}
+
+/**
+ * Check if a color is in stalemate.
+ * Stalemate: NOT in check + no legal moves
+ *
+ * @param state — current game state
+ * @param color — color to check
+ * @returns true if color is stalemated
+ */
+export function isStalemate(state: GameState, color: Color): boolean {
+  const inCheck = isInCheck(state, color);
+  const legalMoves = getLegalMovesForPlayer(state, color);
+  return !inCheck && legalMoves.length === 0;
 }

@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "dev": "ts-node src/index.ts",
+    "dev:ui": "vite",
     "build": "tsc",
+    "build:ui": "vite build",
+    "preview": "serve dist-client",
     "lint": "eslint src/ --ext .ts",
     "format": "prettier --write src/",
     "serve": "ts-node src/api/server.ts",
@@ -20,6 +23,7 @@
     "@types/node": "^26.0.0",
     "@typescript-eslint/eslint-plugin": "^8.62.0",
     "@typescript-eslint/parser": "^8.62.0",
+    "@vitejs/plugin-react": "^6.0.3",
     "@vitest/ui": "^4.1.9",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
@@ -27,10 +31,15 @@
     "prettier": "^3.8.4",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
+    "vite": "^8.1.1",
     "vitest": "^4.1.9"
   },
   "dependencies": {
     "@types/express": "^5.0.6",
-    "express": "^5.2.1"
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "express": "^5.2.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
   }
 }

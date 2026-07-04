@@ -1,0 +1,1 @@
+@tailwind base;@tailwind components;@tailwind utilities;.chess-board{-webkit-user-select:none;user-select:none}.square-highlighted{animation:1s infinite pulse}@keyframes pulse{0%,to{opacity:1}50%{opacity:.7}}

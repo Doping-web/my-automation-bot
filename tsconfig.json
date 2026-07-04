@@ -7,8 +7,9 @@
     // Environment Settings
     "target": "ES2020",
     "module": "node16",
-    "lib": ["ES2020"],
+    "lib": ["ES2020", "dom"],
     "types": ["node"],
+    "jsx": "react-jsx",
 
     // Other Outputs
     "sourceMap": true,
@@ -29,5 +30,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
 }
